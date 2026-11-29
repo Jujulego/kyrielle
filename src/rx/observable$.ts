@@ -1,9 +1,9 @@
+import type { Awaitable } from '../types/utils.js';
+import { buildSubscription } from '../utils/subscription.js';
+import { observer$ } from './observer$.js';
 import type { Observable, SubscribeArgs } from './types/observable.js';
 import type { Observer } from './types/observer.js';
 import type { Subscription } from './types/subscription.js';
-import type { Awaitable } from '../types/utils.js';
-import { parseSubscribeArgs } from '../utils/subscribe.js';
-import { buildSubscription } from '../utils/subscription.js';
 
 const enum State {
   Inactive,
@@ -80,7 +80,7 @@ export function observable$<D>(fn: SubscriberFn<D>): Observable<D> {
     [Symbol.observable ?? '@@observable']: () => observable,
     subscribe: (...args: SubscribeArgs<D>): Subscription => {
       // Parse args
-      const observer = parseSubscribeArgs(args);
+      const observer = observer$(...args);
       observers.add(observer);
 
       // Prepare subscription

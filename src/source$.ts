@@ -1,8 +1,8 @@
 import assert from 'assert';
+import { observer$ } from './rx/observer$.js';
 import type { Observable, SubscribeArgs } from './rx/types/observable.js';
 import type { Observer } from './rx/types/observer.js';
 import type { Subscription } from './rx/types/subscription.js';
-import { parseSubscribeArgs } from './utils/subscribe.js';
 import { buildSubscription } from './utils/subscription.js';
 
 /**
@@ -45,7 +45,7 @@ export function source$<D>(): Source<D> {
     subscribe: (...args: SubscribeArgs<D>): Subscription => {
       assert(!isCompleted, 'Cannot subscribe to completed source');
 
-      const observer = parseSubscribeArgs(args);
+      const observer = observer$(...args);
       const subscription = buildSubscription({
         onUnsubscribe: () => observers.delete(observer),
         isClosed: () => !observers.has(observer),
