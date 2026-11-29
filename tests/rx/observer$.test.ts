@@ -1,11 +1,11 @@
-import type { Observer } from '@/src/types/inputs/Observer.js';
-import { parseSubscribeArgs } from '@/src/utils/subscribe.js';
+import type { PartialObserver } from '@/src/features/partial-observer.js';
+import { observer$ } from '@/src/rx/observer$.js';
 import { describe, expect, it, vi } from 'vitest';
 
 // Tests
-describe('parseSubscribeArgs', () => {
+describe('observer$', () => {
   it('should return a valid observer', () => {
-    const observer = parseSubscribeArgs([]);
+    const observer = observer$();
 
     expect(observer).toHaveProperty('next', expect.any(Function));
     expect(observer).toHaveProperty('error', expect.any(Function));
@@ -13,12 +13,12 @@ describe('parseSubscribeArgs', () => {
   });
 
   it('should return given observer', () => {
-    const arg: Observer = {
+    const arg: PartialObserver = {
       next: vi.fn(),
       error: vi.fn(),
       complete: vi.fn(),
     };
-    const observer = parseSubscribeArgs([arg]);
+    const observer = observer$(arg);
 
     expect(observer).toHaveProperty('next', expect.any(Function));
     expect(observer).toHaveProperty('error', expect.any(Function));
@@ -36,7 +36,7 @@ describe('parseSubscribeArgs', () => {
 
   it('should keep given onNext function', () => {
     const onNext = () => null;
-    const observer = parseSubscribeArgs([onNext]);
+    const observer = observer$(onNext);
 
     expect(observer).toHaveProperty('next', onNext);
     expect(observer).toHaveProperty('error', expect.any(Function));
@@ -48,7 +48,7 @@ describe('parseSubscribeArgs', () => {
     const onError = vi.fn();
     const onComplete = vi.fn();
 
-    const observer = parseSubscribeArgs([onNext, onError, onComplete]);
+    const observer = observer$(onNext, onError, onComplete);
     observer.next(42);
 
     expect(onNext).toHaveBeenCalledWith(42);
@@ -61,7 +61,7 @@ describe('parseSubscribeArgs', () => {
     const onError = vi.fn();
     const onComplete = vi.fn();
 
-    const observer = parseSubscribeArgs([onNext, onError, onComplete]);
+    const observer = observer$(onNext, onError, onComplete);
     observer.error(new Error('Failed !'));
 
     expect(onNext).not.toHaveBeenCalled();
@@ -74,7 +74,7 @@ describe('parseSubscribeArgs', () => {
     const onError = vi.fn();
     const onComplete = vi.fn();
 
-    const observer = parseSubscribeArgs([onNext, onError, onComplete]);
+    const observer = observer$(onNext, onError, onComplete);
     observer.complete();
 
     expect(onNext).not.toHaveBeenCalled();
